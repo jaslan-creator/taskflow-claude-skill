@@ -1,0 +1,594 @@
+{
+  "name": "TaskFlow Integration Manifest",
+  "version": "1.0.0",
+  "description": "Machine-readable manifest for automating TaskFlow integration into Next.js apps",
+  "repository": "https://github.com/jaslan-creator/taskflow-app",
+  "license": "MIT",
+  "minNextVersion": "16.0.0",
+  "minNodeVersion": "18.0.0",
+
+  "dependencies": {
+    "required": {
+      "@dnd-kit/core": "^6.3.1",
+      "@dnd-kit/sortable": "^10.0.0",
+      "@dnd-kit/utilities": "^3.2.2"
+    },
+    "optional": {
+      "@serwist/next": "^9.5.5",
+      "serwist": "^9.5.5"
+    }
+  },
+
+  "databaseModels": [
+    {
+      "name": "User",
+      "action": "extend",
+      "relations": [
+        "tasks Task[]",
+        "categories Category[]",
+        "assignedTasks TaskAssignee[]"
+      ],
+      "note": "If User model exists, add relations. If not, copy full model from schema.prisma"
+    },
+    {
+      "name": "Task",
+      "action": "copy",
+      "source": "prisma/schema.prisma",
+      "indexes": ["userId", "categoryId", "status", "dueDate"]
+    },
+    {
+      "name": "Category",
+      "action": "copy",
+      "source": "prisma/schema.prisma",
+      "indexes": ["userId"],
+      "constraints": ["@@unique([userId, name])"]
+    },
+    {
+      "name": "Subtask",
+      "action": "copy",
+      "source": "prisma/schema.prisma",
+      "indexes": ["taskId"]
+    },
+    {
+      "name": "TaskAssignee",
+      "action": "copy",
+      "source": "prisma/schema.prisma",
+      "indexes": ["taskId", "userId"],
+      "constraints": ["@@unique([taskId, userId])"]
+    },
+    {
+      "name": "TaskActivity",
+      "action": "copy",
+      "source": "prisma/schema.prisma",
+      "indexes": ["taskId"]
+    }
+  ],
+
+  "files": {
+    "types": [
+      {
+        "source": "src/types/task.ts",
+        "target": "src/types/task.ts",
+        "action": "copy",
+        "size": 2560,
+        "exports": ["Task", "TaskStatus", "TaskPriority", "Category", "Subtask", "TaskAssignee", "TaskActivity", "NewTaskInput"]
+      },
+      {
+        "source": "src/types/filters.ts",
+        "target": "src/types/filters.ts",
+        "action": "copy",
+        "size": 512,
+        "exports": ["FilterState"]
+      },
+      {
+        "source": "src/types/user.ts",
+        "target": "src/types/user.ts",
+        "action": "copy",
+        "size": 256,
+        "exports": ["AuthUser"]
+      }
+    ],
+
+    "lib": [
+      {
+        "source": "src/lib/taskUtils.ts",
+        "target": "src/lib/taskUtils.ts",
+        "action": "copy",
+        "size": 4096,
+        "exports": ["filterTasks", "sortTasks", "isOverdue", "isDueSoon", "getTasksByStatus", "getNextStatus", "getSubtaskProgress"],
+        "dependencies": ["@/types/task", "@/types/filters", "@/lib/constants"]
+      },
+      {
+        "source": "src/lib/calendarUtils.ts",
+        "target": "src/lib/calendarUtils.ts",
+        "action": "copy",
+        "size": 2048,
+        "exports": ["getCalendarDays", "getTasksForDate", "formatMonthYear", "isSameDay"],
+        "dependencies": ["@/types/task"]
+      },
+      {
+        "source": "src/lib/exportUtils.ts",
+        "target": "src/lib/exportUtils.ts",
+        "action": "copy",
+        "size": 3072,
+        "exports": ["exportAsCSV", "exportAsJSON", "downloadFile", "escapeCSV"],
+        "dependencies": ["@/types/task"]
+      },
+      {
+        "source": "src/lib/constants.ts",
+        "target": "src/lib/constants.ts",
+        "action": "copy",
+        "size": 1024,
+        "exports": ["STATUS_CONFIG", "PRIORITY_CONFIG", "PRIORITY_ORDER", "PRESET_COLORS"],
+        "dependencies": []
+      },
+      {
+        "source": "src/lib/utils.ts",
+        "target": "src/lib/utils.ts",
+        "action": "copy-if-missing",
+        "size": 512,
+        "exports": ["cn"],
+        "dependencies": [],
+        "note": "Skip if your app already has cn() utility"
+      }
+    ],
+
+    "hooks": [
+      {
+        "source": "src/hooks/useTasks.ts",
+        "target": "src/hooks/useTasks.ts",
+        "action": "copy",
+        "size": 6144,
+        "exports": ["useTasks"],
+        "dependencies": ["@/types/task"],
+        "apiEndpoints": ["/api/tasks"]
+      },
+      {
+        "source": "src/hooks/useCategories.ts",
+        "target": "src/hooks/useCategories.ts",
+        "action": "copy",
+        "size": 2048,
+        "exports": ["useCategories"],
+        "dependencies": ["@/types/task"],
+        "apiEndpoints": ["/api/categories"]
+      },
+      {
+        "source": "src/hooks/useUsers.ts",
+        "target": "src/hooks/useUsers.ts",
+        "action": "copy",
+        "size": 1536,
+        "exports": ["useUsers"],
+        "dependencies": ["@/types/user"],
+        "apiEndpoints": ["/api/users"]
+      },
+      {
+        "source": "src/hooks/useSearch.ts",
+        "target": "src/hooks/useSearch.ts",
+        "action": "copy",
+        "size": 1024,
+        "exports": ["useSearch"],
+        "dependencies": []
+      },
+      {
+        "source": "src/hooks/useModal.ts",
+        "target": "src/hooks/useModal.ts",
+        "action": "copy",
+        "size": 512,
+        "exports": ["useModal"],
+        "dependencies": []
+      },
+      {
+        "source": "src/hooks/useMobileNav.ts",
+        "target": "src/hooks/useMobileNav.ts",
+        "action": "copy",
+        "size": 512,
+        "exports": ["useMobileNav"],
+        "dependencies": []
+      }
+    ],
+
+    "components": {
+      "ui": [
+        {
+          "source": "src/components/ui/Button.tsx",
+          "target": "src/components/ui/Button.tsx",
+          "action": "copy-or-adapt",
+          "size": 2048,
+          "exports": ["Button"],
+          "note": "Adapt to your existing button component if available"
+        },
+        {
+          "source": "src/components/ui/ConfirmDialog.tsx",
+          "target": "src/components/ui/ConfirmDialog.tsx",
+          "action": "copy",
+          "size": 2048,
+          "exports": ["ConfirmDialog"]
+        },
+        {
+          "source": "src/components/ui/SearchInput.tsx",
+          "target": "src/components/ui/SearchInput.tsx",
+          "action": "copy",
+          "size": 1536,
+          "exports": ["SearchInput"]
+        }
+      ],
+
+      "task": [
+        {
+          "source": "src/components/task/TaskModal.tsx",
+          "target": "src/components/task/TaskModal.tsx",
+          "action": "copy",
+          "size": 12288,
+          "exports": ["TaskModal"],
+          "dependencies": ["@/components/task/TaskForm", "@/hooks/useTasks", "@/hooks/useCategories", "@/hooks/useUsers"]
+        },
+        {
+          "source": "src/components/task/TaskCard.tsx",
+          "target": "src/components/task/TaskCard.tsx",
+          "action": "copy",
+          "size": 8192,
+          "exports": ["TaskCard"],
+          "dependencies": ["@/types/task", "@/lib/taskUtils", "@/lib/constants"]
+        },
+        {
+          "source": "src/components/task/TaskForm.tsx",
+          "target": "src/components/task/TaskForm.tsx",
+          "action": "copy",
+          "size": 6144,
+          "exports": ["TaskForm"]
+        }
+      ],
+
+      "dashboard": [
+        {
+          "source": "src/components/dashboard/DashboardClient.tsx",
+          "target": "src/components/dashboard/DashboardClient.tsx",
+          "action": "copy",
+          "size": 10240,
+          "exports": ["DashboardClient"],
+          "dependencies": [
+            "@/components/layout/Header",
+            "@/components/layout/Sidebar",
+            "@/components/layout/MobileNav",
+            "@/components/dashboard/KanbanBoard",
+            "@/components/dashboard/CalendarView",
+            "@/components/task/TaskModal",
+            "@/components/ui/ConfirmDialog",
+            "@/hooks/useTasks",
+            "@/hooks/useCategories",
+            "@/hooks/useUsers",
+            "@/hooks/useSearch",
+            "@/hooks/useModal",
+            "@/hooks/useMobileNav"
+          ]
+        },
+        {
+          "source": "src/components/dashboard/KanbanBoard.tsx",
+          "target": "src/components/dashboard/KanbanBoard.tsx",
+          "action": "copy",
+          "size": 15360,
+          "exports": ["KanbanBoard"],
+          "dependencies": [
+            "@dnd-kit/core",
+            "@dnd-kit/sortable",
+            "@/components/task/TaskCard",
+            "@/lib/taskUtils"
+          ]
+        },
+        {
+          "source": "src/components/dashboard/CalendarView.tsx",
+          "target": "src/components/dashboard/CalendarView.tsx",
+          "action": "copy",
+          "size": 18432,
+          "exports": ["CalendarView"],
+          "dependencies": [
+            "@/lib/calendarUtils",
+            "@/lib/constants",
+            "@/types/task"
+          ]
+        }
+      ],
+
+      "layout": [
+        {
+          "source": "src/components/layout/Header.tsx",
+          "target": "src/components/layout/Header.tsx",
+          "action": "copy",
+          "size": 14336,
+          "exports": ["Header"],
+          "dependencies": [
+            "@/components/ui/Button",
+            "@/components/ui/SearchInput",
+            "@/components/auth/UserMenu",
+            "@/lib/exportUtils",
+            "@/lib/constants"
+          ]
+        },
+        {
+          "source": "src/components/layout/Sidebar.tsx",
+          "target": "src/components/layout/Sidebar.tsx",
+          "action": "copy",
+          "size": 20480,
+          "exports": ["Sidebar"],
+          "dependencies": [
+            "@/components/category/CategoryManager",
+            "@/lib/constants",
+            "@/lib/taskUtils"
+          ]
+        },
+        {
+          "source": "src/components/layout/MobileNav.tsx",
+          "target": "src/components/layout/MobileNav.tsx",
+          "action": "copy",
+          "size": 4096,
+          "exports": ["MobileNav"],
+          "dependencies": ["@/components/layout/Sidebar"]
+        }
+      ],
+
+      "category": [
+        {
+          "source": "src/components/category/CategoryManager.tsx",
+          "target": "src/components/category/CategoryManager.tsx",
+          "action": "copy",
+          "size": 10240,
+          "exports": ["CategoryManager"],
+          "dependencies": ["@/hooks/useCategories", "@/lib/constants"]
+        }
+      ],
+
+      "team": [
+        {
+          "source": "src/components/team/TeamPageClient.tsx",
+          "target": "src/components/team/TeamPageClient.tsx",
+          "action": "copy",
+          "size": 4096,
+          "exports": ["TeamPageClient"],
+          "dependencies": [
+            "@/components/team/TeamMemberCard",
+            "@/hooks/useTasks",
+            "@/hooks/useUsers"
+          ]
+        },
+        {
+          "source": "src/components/team/TeamMemberCard.tsx",
+          "target": "src/components/team/TeamMemberCard.tsx",
+          "action": "copy",
+          "size": 6144,
+          "exports": ["TeamMemberCard"],
+          "dependencies": ["@/types/task", "@/types/user"]
+        }
+      ],
+
+      "auth": [
+        {
+          "source": "src/components/auth/UserMenu.tsx",
+          "target": "src/components/auth/UserMenu.tsx",
+          "action": "copy-if-supabase",
+          "size": 4096,
+          "exports": ["UserMenu"],
+          "dependencies": ["@/lib/supabase"],
+          "note": "Only copy if using Supabase. Otherwise, adapt to your auth system"
+        }
+      ]
+    },
+
+    "api": [
+      {
+        "source": "src/app/api/tasks/route.ts",
+        "target": "src/app/api/tasks/route.ts",
+        "action": "copy",
+        "methods": ["GET", "POST"],
+        "auth": "required",
+        "dependencies": ["@/lib/prisma"]
+      },
+      {
+        "source": "src/app/api/tasks/[id]/route.ts",
+        "target": "src/app/api/tasks/[id]/route.ts",
+        "action": "copy",
+        "methods": ["GET", "PATCH", "DELETE"],
+        "auth": "required",
+        "dependencies": ["@/lib/prisma"]
+      },
+      {
+        "source": "src/app/api/tasks/[id]/activities/route.ts",
+        "target": "src/app/api/tasks/[id]/activities/route.ts",
+        "action": "copy",
+        "methods": ["GET"],
+        "auth": "required",
+        "dependencies": ["@/lib/prisma"]
+      },
+      {
+        "source": "src/app/api/tasks/[id]/subtasks/route.ts",
+        "target": "src/app/api/tasks/[id]/subtasks/route.ts",
+        "action": "copy",
+        "methods": ["POST"],
+        "auth": "required",
+        "dependencies": ["@/lib/prisma"]
+      },
+      {
+        "source": "src/app/api/tasks/[id]/subtasks/[subtaskId]/route.ts",
+        "target": "src/app/api/tasks/[id]/subtasks/[subtaskId]/route.ts",
+        "action": "copy",
+        "methods": ["PATCH", "DELETE"],
+        "auth": "required",
+        "dependencies": ["@/lib/prisma"]
+      },
+      {
+        "source": "src/app/api/categories/route.ts",
+        "target": "src/app/api/categories/route.ts",
+        "action": "copy",
+        "methods": ["GET", "POST"],
+        "auth": "required",
+        "dependencies": ["@/lib/prisma"]
+      },
+      {
+        "source": "src/app/api/categories/[id]/route.ts",
+        "target": "src/app/api/categories/[id]/route.ts",
+        "action": "copy",
+        "methods": ["PATCH", "DELETE"],
+        "auth": "required",
+        "dependencies": ["@/lib/prisma"]
+      },
+      {
+        "source": "src/app/api/users/route.ts",
+        "target": "src/app/api/users/route.ts",
+        "action": "copy",
+        "methods": ["GET"],
+        "auth": "required",
+        "dependencies": ["@/lib/prisma"]
+      }
+    ]
+  },
+
+  "routes": [
+    {
+      "path": "/tasks",
+      "file": "src/app/tasks/page.tsx",
+      "action": "create",
+      "template": "dashboard-page",
+      "auth": "required",
+      "note": "Main task dashboard route - renders DashboardClient"
+    },
+    {
+      "path": "/tasks/team",
+      "file": "src/app/tasks/team/page.tsx",
+      "action": "create",
+      "template": "team-page",
+      "auth": "required",
+      "note": "Team management page - renders TeamPageClient"
+    }
+  ],
+
+  "pwa": {
+    "enabled": false,
+    "files": [
+      {
+        "source": "public/manifest.json",
+        "target": "public/manifest.json",
+        "action": "copy"
+      },
+      {
+        "source": "public/icons/",
+        "target": "public/icons/",
+        "action": "copy-dir"
+      },
+      {
+        "source": "src/app/sw.ts",
+        "target": "src/app/sw.ts",
+        "action": "copy"
+      }
+    ],
+    "dependencies": {
+      "@serwist/next": "^9.5.5",
+      "serwist": "^9.5.5"
+    },
+    "config": {
+      "next.config.ts": {
+        "import": "import withSerwistInit from '@serwist/next'",
+        "wrapper": "withSerwist({ swSrc: 'src/app/sw.ts', swDest: 'public/sw.js', disable: process.env.NODE_ENV === 'development' })"
+      },
+      "package.json": {
+        "scripts": {
+          "build": "next build --webpack"
+        }
+      },
+      ".gitignore": {
+        "append": ["public/sw.js", "public/sw.js.map"]
+      }
+    }
+  },
+
+  "postInstallSteps": [
+    {
+      "step": 1,
+      "action": "prisma-generate",
+      "command": "npx prisma generate",
+      "description": "Generate Prisma client with new models"
+    },
+    {
+      "step": 2,
+      "action": "prisma-push",
+      "command": "npx prisma db push",
+      "description": "Push database schema changes"
+    },
+    {
+      "step": 3,
+      "action": "verify-imports",
+      "description": "Check all imports resolve correctly (no TypeScript errors)"
+    },
+    {
+      "step": 4,
+      "action": "update-auth",
+      "description": "Replace hardcoded user in page.tsx with your auth system"
+    },
+    {
+      "step": 5,
+      "action": "test-api",
+      "command": "curl http://localhost:3000/api/tasks?userId=test",
+      "description": "Verify API routes work (should return [])"
+    },
+    {
+      "step": 6,
+      "action": "test-ui",
+      "url": "http://localhost:3000/tasks",
+      "description": "Open dashboard, create task, verify drag & drop"
+    }
+  ],
+
+  "customization": {
+    "colors": {
+      "file": "src/app/globals.css",
+      "variables": [
+        "--bg-primary",
+        "--bg-secondary",
+        "--bg-hover",
+        "--text-primary",
+        "--text-secondary",
+        "--text-tertiary",
+        "--border-color"
+      ]
+    },
+    "statusConfig": {
+      "file": "src/lib/constants.ts",
+      "object": "STATUS_CONFIG"
+    },
+    "priorityConfig": {
+      "file": "src/lib/constants.ts",
+      "object": "PRIORITY_CONFIG"
+    },
+    "icons": {
+      "note": "All icons are inline SVG. Search for <svg> tags in components to replace."
+    }
+  },
+
+  "verification": {
+    "fileCount": 44,
+    "totalSize": 115200,
+    "apiEndpoints": 8,
+    "components": 18,
+    "hooks": 6,
+    "utils": 5,
+    "types": 3
+  },
+
+  "multiTenancy": {
+    "enabled": false,
+    "guide": "docs/MULTI_TENANCY_GUIDE.md",
+    "steps": [
+      "Add Organization model to schema",
+      "Add organizationId to Task, Category models",
+      "Create middleware to resolve organization from subdomain/domain",
+      "Update all API queries to filter by organizationId",
+      "Add role-based permissions (owner, admin, member)"
+    ]
+  },
+
+  "metadata": {
+    "createdAt": "2026-02-08",
+    "author": "TaskFlow Team",
+    "estimatedIntegrationTime": "60-90 minutes",
+    "targetAudience": "Next.js developers integrating task management",
+    "compatibleWith": ["Next.js 16+", "Prisma 7+", "React 19+"]
+  }
+}

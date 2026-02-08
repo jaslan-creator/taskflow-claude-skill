@@ -1,0 +1,96 @@
+{
+  "name": "taskflow-setup",
+  "version": "1.0.0",
+  "description": "Integrate TaskFlow task management system into your Next.js app with a single command",
+  "author": "TaskFlow Team",
+  "repository": "https://github.com/jaslan-creator/taskflow-claude-skill",
+  "license": "MIT",
+  "keywords": ["nextjs", "task-manager", "integration", "setup", "kanban", "calendar"],
+
+  "commands": {
+    "setup": {
+      "description": "Install TaskFlow into your Next.js application",
+      "usage": "/taskflow-setup [options]",
+      "options": {
+        "--auth": {
+          "type": "string",
+          "description": "Auth system to use: nextauth, supabase, clerk, or custom",
+          "choices": ["nextauth", "supabase", "clerk", "custom"]
+        },
+        "--route": {
+          "type": "string",
+          "description": "Dashboard route path",
+          "default": "/tasks"
+        },
+        "--pwa": {
+          "type": "boolean",
+          "description": "Include PWA support",
+          "default": false
+        },
+        "--team": {
+          "type": "boolean",
+          "description": "Include team management page",
+          "default": true
+        },
+        "--skip-checks": {
+          "type": "boolean",
+          "description": "Skip environment verification",
+          "default": false
+        }
+      }
+    },
+    "check": {
+      "description": "Verify your environment is compatible with TaskFlow",
+      "usage": "/taskflow-check"
+    },
+    "upgrade": {
+      "description": "Upgrade TaskFlow to a newer version",
+      "usage": "/taskflow-upgrade [--version=1.1.0]",
+      "options": {
+        "--version": {
+          "type": "string",
+          "description": "Target version to upgrade to"
+        }
+      }
+    },
+    "remove": {
+      "description": "Remove TaskFlow from your application",
+      "usage": "/taskflow-remove [--keep-data]",
+      "options": {
+        "--keep-data": {
+          "type": "boolean",
+          "description": "Keep database tables and migrations",
+          "default": false
+        }
+      }
+    }
+  },
+
+  "contexts": [
+    {
+      "path": "docs/integration-guide.md",
+      "description": "Complete integration instructions"
+    },
+    {
+      "path": "docs/component-reference.md",
+      "description": "Component and API reference"
+    },
+    {
+      "path": "templates/manifest.json",
+      "description": "File copy manifest"
+    }
+  ],
+
+  "requirements": {
+    "nextjs": ">=16.0.0",
+    "node": ">=18.0.0",
+    "prisma": ">=7.0.0"
+  },
+
+  "metadata": {
+    "category": "integration",
+    "difficulty": "intermediate",
+    "estimatedTime": "10-15 minutes",
+    "tags": ["productivity", "task-management", "saas", "dashboard"]
+  }
+}
